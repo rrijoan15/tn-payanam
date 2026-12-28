@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>TN PAYANAM — Tamil Nadu Bus Finder &amp; Travel Guide</title>
+  <meta name="description" content="Find buses across all 38 districts and 400+ towns of Tamil Nadu with routes, approximate fares, timings, toll plazas, halt stands, live maps, weather, and Payani AI assistant.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- AUTH VIEW (Login / Sign Up / Forgot Password) -->
+  <section id="auth-screen" class="auth-screen" aria-label="Authentication">
+    <div class="auth-bg" aria-hidden="true"></div>
+    <div class="auth-overlay" aria-hidden="true"></div>
+
+    <div class="auth-top-controls">
+      <button type="button" class="pill-toggle" id="auth-lang-toggle" title="Switch Tamil / English">
+        <span class="lang-indicator">தமிழ் / EN</span>
+      </button>
+      <button type="button" class="pill-toggle icon-pill" id="auth-theme-toggle" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+        <span id="auth-theme-icon">🌙</span>
+      </button>
+    </div>
+
+    <div class="auth-card animate-pop">
+      <div class="auth-logo-wrap">
+        <div class="auth-logo-frame">
+          <img src="logo.png" alt="TN PAYANAM Logo" class="auth-logo">
+        </div>
+        <h1 class="auth-brand-title">TN PAYANAM</h1>
+        <p class="auth-brand-sub" data-i18n="auth_tagline">Tamil Nadu's Smart Bus Finder across all 38 Districts</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true" data-i18n="login">Login</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false" data-i18n="signup">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" autocomplete="on">
+        <div class="field-group">
+          <label for="login-email" data-i18n="email_label">Email Address</label>
+          <input type="email" id="login-email" required placeholder="you@example.com" data-i18n-placeholder="email_placeholder">
+        </div>
+        <div class="field-group">
+          <label for="login-password" data-i18n="password_label">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" required placeholder="Enter password" minlength="6" data-i18n-placeholder="password_placeholder">
+            <button type="button" class="pw-eye" data-toggle-pw="login-password" aria-label="Show password">👁</button>
+          </div>
+        </div>
+        <div class="auth-row-between">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="login-remember" checked>
+            <span data-i18n="remember_me">Remember me</span>
+          </label>
+          <button type="button" class="link-btn" id="open-forgot-btn" data-i18n="forgot_password">Forgot Password?</button>
+        </div>
+        <div id="login-error" class="form-error" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="login_btn">Sign In to TN PAYANAM</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signup-form" class="auth-form hidden" autocomplete="on">
+        <div class="field-group">
+          <label for="signup-name" data-i18n="full_name">Full Name</label>
+          <input type="text" id="signup-name" required placeholder="e.g. Karthik Raja" data-i18n-placeholder="name_placeholder">
+        </div>
+        <div class="field-group">
+          <label for="signup-email" data-i18n="email_label">Email Address</label>
+          <input type="email" id="signup-email" required placeholder="you@example.com" data-i18n-placeholder="email_placeholder">
+        </div>
+        <div class="field-group">
+          <label for="signup-phone" data-i18n="phone_label">Mobile Number (Optional)</label>
+          <input type="tel" id="signup-phone" placeholder="9876543210" maxlength="10">
+        </div>
+        <div class="field-group">
+          <label for="signup-password" data-i18n="password_label">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="signup-password" required minlength="6" placeholder="Minimum 6 characters" data-i18n-placeholder="password_min">
+            <button type="button" class="pw-eye" data-toggle-pw="signup-password" aria-label="Show password">👁</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="signup-confirm" data-i18n="confirm_password">Confirm Password</label>
+          <input type="password" id="signup-confirm" required minlength="6" placeholder="Re-enter password" data-i18n-placeholder="confirm_pw_placeholder">
+        </div>
+        <div id="signup-error" class="form-error" role="alert"></div>
+        <button type="submit" class="btn btn-green btn-block btn-lg" data-i18n="create_account">Create Account</button>
+      </form>
+
+      <!-- Forgot Password Form -->
+      <form id="forgot-form" class="auth-form hidden">
+        <div class="forgot-banner" data-i18n="forgot_desc">Enter your registered email to reset your password locally on this device.</div>
+        <div class="field-group">
+          <label for="forgot-email" data-i18n="email_label">Registered Email</label>
+          <input type="email" id="forgot-email" required placeholder="you@example.com">
+        </div>
+        <div class="field-group">
+          <label for="forgot-new-pw" data-i18n="new_password">New Password</label>
+          <input type="password" id="forgot-new-pw" required minlength="6" placeholder="Minimum 6 characters">
+        </div>
+        <div id="forgot-msg" class="form-info" role="status"></div>
+        <div id="forgot-error" class="form-error" role="alert"></div>
+        <button type="submit" class="btn btn-gold btn-block btn-lg" data-i18n="reset_pw_btn">Reset Password</button>
+        <button type="button" class="btn btn-ghost btn-block" id="back-to-login-btn" data-i18n="back_to_login">Back to Login</button>
+      </form>
+
+      <p class="auth-foot-note" data-i18n="auth_local_note">Demo portfolio app — accounts are stored securely in your browser's localStorage. No server required.</p>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Subtle bus travel background layer -->
+    <div class="dashboard-bg" aria-hidden="true"></div>
+
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="nav-inner">
+        <button type="button" class="nav-brand" id="nav-brand-btn" aria-label="Go to Dashboard">
+          <img src="logo.png" alt="TN PAYANAM Logo" class="nav-logo">
+          <span class="nav-brand-text">
+            <span class="brand-main">TN <span class="brand-accent">PAYANAM</span></span>
+            <span class="brand-tamil">தமிழ்நாடு பேருந்து பயணம்</span>
+          </span>
+        </button>
+
+        <nav class="nav-links" aria-label="Primary Navigation">
+          <button type="button" class="nav-link active" data-view="dashboard" data-i18n="nav_dashboard">Dashboard</button>
+          <button type="button" class="nav-link" data-view="search" data-i18n="nav_search">Search Buses</button>
+          <button type="button" class="nav-link" data-view="map" data-i18n="nav_map">Map &amp; Weather</button>
+          <button type="button" class="nav-link" data-view="local" data-i18n="nav_local">Local Bus</button>
+          <button type="button" class="nav-link" data-view="wallet" data-i18n="nav_wallet">Wallet &amp; Trips</button>
+          <button type="button" class="nav-link" data-view="more" data-i18n="nav_more">More</button>
+        </nav>
+
+        <div class="nav-actions">
+          <button type="button" class="pill-toggle" id="lang-toggle" title="Switch Language">தமிழ்</button>
+          <button type="button" class="pill-toggle icon-pill" id="theme-toggle" title="Toggle Theme" aria-label="Toggle dark mode">
+            <span id="theme-icon">🌙</span>
+          </button>
+          <button type="button" class="pill-toggle icon-pill notif-btn" id="notif-btn" title="Notifications" aria-label="Notifications">
+            🔔<span class="notif-badge" id="notif-badge">0</span>
+          </button>
+          <button type="button" class="avatar-btn" id="profile-btn" title="Profile &amp; Settings">
+            <span id="nav-user-initial">T</span>
+          </button>
+          <button type="button" class="btn btn-logout" id="logout-btn" data-i18n="logout">Logout</button>
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">☰</button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div class="mobile-nav-drawer hidden" id="mobile-nav-drawer">
+        <button type="button" class="mnav-item" data-view="dashboard" data-i18n="nav_dashboard">Dashboard</button>
+        <button type="button" class="mnav-item" data-view="search" data-i18n="nav_search">Search Buses</button>
+        <button type="button" class="mnav-item" data-view="map" data-i18n="nav_map">Map &amp; Weather</button>
+        <button type="button" class="mnav-item" data-view="local" data-i18n="nav_local">Local Bus</button>
+        <button type="button" class="mnav-item" data-view="compare" data-i18n="card_compare">Price Compare</button>
+        <button type="button" class="mnav-item" data-view="return" data-i18n="card_return">Return Planner</button>
+        <button type="button" class="mnav-item" data-view="wallet" data-i18n="nav_wallet">Wallet &amp; Trips</button>
+        <button type="button" class="mnav-item" data-view="festivals" data-i18n="card_festivals">Festivals</button>
+        <button type="button" class="mnav-item" data-view="concessions" data-i18n="card_free_bus">Free Bus &amp; Concessions</button>
+        <button type="button" class="mnav-item" data-view="help" data-i18n="card_help">Help &amp; FAQ</button>
+        <button type="button" class="mnav-item" data-view="profile" data-i18n="profile">Profile</button>
+        <button type="button" class="mnav-item" data-view="settings" data-i18n="settings">Settings</button>
+        <button type="button" class="mnav-item danger" id="mobile-logout-btn" data-i18n="logout">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="app-view active">
+        <div class="hero-banner">
+          <div class="hero-text">
+            <span class="hero-badge" data-i18n="hero_badge">38 Districts • 400+ Towns • Approx Live Guide</span>
+            <h1><span data-i18n="welcome_prefix">Vanakkam,</span> <span id="dash-user-name">Traveller</span>! 👋</h1>
+            <p data-i18n="hero_sub">Search TNSTC, SETC &amp; top private buses, compare fares, view highway tolls, halts, real maps &amp; destination weather.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill"><strong id="stat-districts">38</strong><span data-i18n="stat_districts">Districts</span></div>
+            <div class="stat-pill"><strong id="stat-towns">400+</strong><span data-i18n="stat_towns">Towns</span></div>
+            <div class="stat-pill"><strong>16</strong><span data-i18n="stat_operators">Operators</span></div>
+          </div>
+        </div>
+
+        <!-- Quick Search Widget on Dashboard -->
+        <div class="card quick-search-card">
+          <div class="card-head-row">
+            <h2 data-i18n="quick_search_title">Quick Bus Search</h2>
+            <span class="approx-tag" data-i18n="approx_notice">Sample timings &amp; fares marked as approx</span>
+          </div>
+          <form id="dash-search-form" class="search-grid">
+            <div class="combo-slot" id="dash-from-slot"></div>
+            <button type="button" class="swap-btn" id="dash-swap-btn" title="Swap From and To" aria-label="Swap towns">⇄</button>
+            <div class="combo-slot" id="dash-to-slot"></div>
+            <div class="field-group date-group">
+              <label for="dash-date" data-i18n="travel_date">Travel Date</label>
+              <input type="date" id="dash-date" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-search-submit" data-i18n="find_buses">Find Buses</button>
+          </form>
+
+          <!-- Popular Town Chips -->
+          <div class="chips-bar">
+            <span class="chips-label" data-i18n="popular_towns">Popular:</span>
+            <div id="dash-popular-chips" class="chips-list"></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Option Cards (Every Feature) -->
+        <div class="section-header">
+          <h2 data-i18n="explore_features">Explore All Features</h2>
+          <span class="section-hint" data-i18n="tap_card_hint">Tap any card to open</span>
+        </div>
+        <div class="feature-grid" id="dashboard-feature-grid"></div>
+
+        <!-- Popular Route Photo Cards (100% Unique Photos) -->
+        <div class="section-header">
+          <h2 data-i18n="popular_routes_title">Popular Tamil Nadu Routes</h2>
+          <span class="section-hint" data-i18n="click_autofill_hint">Click any card to auto-fill &amp; search</span>
+        </div>
+        <div class="route-photo-grid" id="popular-routes-grid"></div>
+
+        <!-- Recent Searches & Favourites Row -->
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head-row">
+              <h3 data-i18n="recent_searches">Recent Searches</h3>
+              <button type="button" class="link-btn" id="clear-recent-btn" data-i18n="clear">Clear</button>
+            </div>
+            <div id="recent-searches-list" class="mini-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head-row">
+              <h3 data-i18n="favourite_routes">Favourite Routes</h3>
+              <button type="button" class="link-btn" data-view-jump="search" data-i18n="add_new">Search</button>
+            </div>
+            <div id="fav-routes-list" class="mini-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SEARCH & RESULTS VIEW -->
+      <section id="view-search" class="app-view">
+        <div class="card search-panel">
+          <div class="card-head-row">
+            <h2 data-i18n="search_buses_title">Search Tamil Nadu Buses</h2>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-outline-gold btn-sm" id="fav-current-route-btn">☆ <span data-i18n="save_fav">Save Route</span></button>
+              <button type="button" class="btn btn-outline-green btn-sm" id="whatsapp-share-btn">📲 <span data-i18n="share_wa">WhatsApp Share</span></button>
+            </div>
+          </div>
+          <form id="main-search-form" class="search-grid">
+            <div class="combo-slot" id="main-from-slot"></div>
+            <button type="button" class="swap-btn" id="main-swap-btn" title="Swap From and To" aria-label="Swap towns">⇄</button>
+            <div class="combo-slot" id="main-to-slot"></div>
+            <div class="field-group date-group">
+              <label for="main-date" data-i18n="travel_date">Travel Date</label>
+              <input type="date" id="main-date" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-search-submit" data-i18n="find_buses">Find Buses</button>
+          </form>
+
+          <!-- District Chips -->
+          <div class="chips-bar">
+            <span class="chips-label" data-i18n="districts_filter">Districts:</span>
+            <div id="district-chips" class="chips-list scrollable-chips"></div>
+          </div>
+
+          <!-- Bus Type, Operator & Amenities Filters -->
+          <div class="filters-row">
+            <div class="filter-item">
+              <label for="filter-type" data-i18n="bus_type">Bus Type</label>
+              <select id="filter-type">
+                <option value="all" data-i18n="all_types">All Types</option>
+                <option value="AC Sleeper">AC Sleeper</option>
+                <option value="Non-AC Sleeper">Non-AC Sleeper</option>
+                <option value="Semi-Sleeper">Semi-Sleeper</option>
+                <option value="Seater">Seater</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filter-operator" data-i18n="operator">Operator</label>
+              <select id="filter-operator">
+                <option value="all" data-i18n="all_operators">All Operators</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filter-sort" data-i18n="sort_by">Sort By</label>
+              <select id="filter-sort">
+                <option value="departure" data-i18n="sort_dep">Earliest Departure</option>
+                <option value="fare_low" data-i18n="sort_cheap">Lowest Fare (approx)</option>
+                <option value="duration" data-i18n="sort_fast">Fastest Journey</option>
+                <option value="rating" data-i18n="sort_rating">Highest Rated</option>
+              </select>
+            </div>
+            <div class="filter-item">
+              <label for="filter-budget" data-i18n="max_budget">Max Fare (₹)</label>
+              <input type="number" id="filter-budget" min="10" max="5000" step="50" placeholder="Any">
+            </div>
+          </div>
+
+          <div class="amenities-bar">
+            <span class="chips-label" data-i18n="amenities">Amenities:</span>
+            <label class="amenity-chip"><input type="checkbox" value="charging" class="amenity-chk"> 🔌 <span data-i18n="am_charging">Charging Point</span></label>
+            <label class="amenity-chip"><input type="checkbox" value="blanket" class="amenity-chk"> 🛏️ <span data-i18n="am_blanket">Blanket</span></label>
+            <label class="amenity-chip"><input type="checkbox" value="water" class="amenity-chk"> 💧 <span data-i18n="am_water">Water Bottle</span></label>
+            <label class="amenity-chip"><input type="checkbox" value="wifi" class="amenity-chk"> 📶 <span data-i18n="am_wifi">WiFi</span></label>
+          </div>
+        </div>
+
+        <!-- Route Summary Strip + Connecting Notice -->
+        <div id="route-summary-strip" class="route-summary-strip"></div>
+        <div id="connecting-notice" class="connecting-notice hidden"></div>
+
+        <!-- Selected Bus Large Preview Card -->
+        <div id="bus-preview-card" class="bus-preview-card"></div>
+
+        <!-- Quick Seat Finder Cards -->
+        <div class="seat-finder-row" id="seat-finder-row"></div>
+
+        <!-- Bus Results List -->
+        <div class="card-head-row results-head">
+          <h2><span id="results-count">0</span> <span data-i18n="buses_found">Buses Found</span> <small class="approx-inline" data-i18n="approx_fares_timings">(timings &amp; fares are approx)</small></h2>
+          <div class="inline-actions">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-view-jump="map">🗺 <span data-i18n="view_map_tolls">Map, Tolls &amp; Weather</span></button>
+            <button type="button" class="btn btn-outline-gold btn-sm" data-view-jump="compare">⚖️ <span data-i18n="card_compare">Price Compare</span></button>
+          </div>
+        </div>
+        <div id="bus-results-list" class="bus-results-list"></div>
+      </section>
+
+      <!-- 3. MAP, HALTS, TOLLS & WEATHER VIEW -->
+      <section id="view-map" class="app-view">
+        <div class="card">
+          <div class="card-head-row">
+            <div>
+              <h2 data-i18n="map_title">Route Map, Highways, Tolls &amp; Weather</h2>
+              <p class="muted-sub" id="map-route-heading">Select a route to view live Google Maps directions and exact destination weather.</p>
+            </div>
+            <div class="inline-actions">
+              <button type="button" class="btn btn-outline-green btn-sm" id="nearby-stand-btn">📍 <span data-i18n="nearby_stand">Nearby Bus Stand</span></button>
+              <a id="open-gmaps-backup" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm">🧭 <span data-i18n="open_gmaps">Open in Google Maps</span></a>
+            </div>
+          </div>
+
+          <!-- Route Metrics -->
+          <div class="metrics-strip" id="map-metrics-strip"></div>
+
+          <!-- Google Maps Directions Iframe -->
+          <div class="map-frame-wrap">
+            <iframe id="gmaps-iframe" title="Tamil Nadu Route Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <p class="map-footnote" data-i18n="map_footnote">Always appends ", Tamil Nadu" to avoid wrong locations. If the embedded map is blocked by your browser, use the "Open in Google Maps" button above.</p>
+          <div id="nearby-stand-result" class="nearby-result hidden"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Weather Card (Open-Meteo Exact Coordinates) -->
+          <div class="card weather-card">
+            <div class="card-head-row">
+              <h3 data-i18n="dest_weather">Destination Weather</h3>
+              <button type="button" class="link-btn" id="refresh-weather-btn">↻ <span data-i18n="refresh">Refresh</span></button>
+            </div>
+            <div id="weather-panel" class="weather-panel"></div>
+          </div>
+
+          <!-- Boarding & Dropping Points -->
+          <div class="card">
+            <h3 data-i18n="boarding_dropping">Boarding &amp; Dropping Points</h3>
+            <div id="boarding-dropping-panel" class="bd-panel"></div>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <!-- Halt Stands -->
+          <div class="card">
+            <h3 data-i18n="halt_stands">Route Halt Stands (approx timings)</h3>
+            <div id="halts-list" class="timeline-list"></div>
+          </div>
+          <!-- Toll Plazas -->
+          <div class="card">
+            <div class="card-head-row">
+              <h3 data-i18n="toll_gates">Toll Plazas &amp; Charges (approx)</h3>
+              <span class="toll-total-badge" id="total-toll-badge">₹0</span>
+            </div>
+            <div id="tolls-list" class="tolls-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LOCAL TOWN BUS VIEW -->
+      <section id="view-local" class="app-view">
+        <div class="card">
+          <div class="card-head-row">
+            <div>
+              <h2 data-i18n="local_bus_title">Local Town Bus Search</h2>
+              <p class="muted-sub" data-i18n="local_bus_sub">Short-distance TNSTC town &amp; mofussil buses with map, stops, approx fare, and Women's Free Bus (Vidiyal Payanam) eligibility.</p>
+            </div>
+            <span class="free-women-badge" data-i18n="women_free_tag">👩 Free for Women (Ordinary Town Buses)</span>
+          </div>
+          <form id="local-search-form" class="search-grid three-col">
+            <div class="combo-slot" id="local-from-slot"></div>
+            <button type="button" class="swap-btn" id="local-swap-btn" title="Swap From and To" aria-label="Swap">⇄</button>
+            <div class="combo-slot" id="local-to-slot"></div>
+            <button type="submit" class="btn btn-green btn-search-submit" data-i18n="find_local">Find Local Buses</button>
+          </form>
+        </div>
+        <div class="two-col-grid">
+          <div class="card">
+            <h3 data-i18n="local_bus_results">Local Bus Services</h3>
+            <div id="local-results-list" class="bus-results-list"></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="local_route_map">Local Route Map</h3>
+            <div class="map-frame-wrap small-map">
+              <iframe id="local-gmaps-iframe" title="Local Bus Route Map" loading="lazy" allowfullscreen></iframe>
+            </div>
+            <a id="local-open-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-green btn-sm btn-block mt-sm">🧭 <span data-i18n="open_gmaps">Open in Google Maps</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PRICE COMPARE VIEW -->
+      <section id="view-compare" class="app-view">
+        <div class="card">
+          <h2 data-i18n="compare_title">Fare Comparison: redBus vs AbhiBus vs TNSTC</h2>
+          <p class="muted-sub" id="compare-route-label">Side-by-side approx fares with cheapest highlighted.</p>
+          <div id="price-compare-grid" class="compare-grid"></div>
+          <div class="compare-note" data-i18n="compare_note">Note: All prices shown are approximate estimates based on route distance and bus category. Final live seat fares appear on the official booking site when you click Book Now.</div>
+        </div>
+      </section>
+
+      <!-- 6. RETURN TRIP PLANNER VIEW -->
+      <section id="view-return" class="app-view">
+        <div class="card">
+          <h2 data-i18n="return_title">Return Trip Planner</h2>
+          <p class="muted-sub" data-i18n="return_sub">Plan your onward and return journey together and see combined approx fares.</p>
+          <form id="return-search-form" class="search-grid return-grid">
+            <div class="combo-slot" id="return-from-slot"></div>
+            <button type="button" class="swap-btn" id="return-swap-btn" title="Swap" aria-label="Swap">⇄</button>
+            <div class="combo-slot" id="return-to-slot"></div>
+            <div class="field-group date-group">
+              <label for="return-out-date" data-i18n="onward_date">Onward Date</label>
+              <input type="date" id="return-out-date" required>
+            </div>
+            <div class="field-group date-group">
+              <label for="return-in-date" data-i18n="return_date">Return Date</label>
+              <input type="date" id="return-in-date" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-search-submit" data-i18n="plan_trip">Plan Return Trip</button>
+          </form>
+        </div>
+        <div id="return-results-area" class="two-col-grid"></div>
+      </section>
+
+      <!-- 7. TICKET WALLET, MY TRIPS, PNR & LIVE TRACK VIEW -->
+      <section id="view-wallet" class="app-view">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-head-row">
+              <h2 data-i18n="ticket_wallet">Ticket Wallet</h2>
+              <button type="button" class="btn btn-gold btn-sm" id="add-demo-ticket-btn">+ <span data-i18n="save_current_trip">Save Sample Ticket</span></button>
+            </div>
+            <div id="ticket-wallet-list" class="wallet-list"></div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="my_trips">My Trips History</h2>
+            <div id="my-trips-list" class="mini-list"></div>
+          </div>
+        </div>
+        <div class="two-col-grid">
+          <div class="card">
+            <h3 data-i18n="pnr_title">PNR Status &amp; Official Tracking</h3>
+            <p class="muted-sub" data-i18n="pnr_sub">Check your official booking status and live GPS bus location directly on partner portals.</p>
+            <div class="link-card-grid">
+              <a href="https://www.tnstc.in/OTRSOnline/" target="_blank" rel="noopener noreferrer" class="ext-link-card">
+                <strong>TNSTC Official PNR</strong><span>tnstc.in/OTRSOnline</span>
+              </a>
+              <a href="https://www.redbus.in/info/redcare" target="_blank" rel="noopener noreferrer" class="ext-link-card">
+                <strong>redBus Ticket &amp; Live Track</strong><span>redbus.in</span>
+              </a>
+              <a href="https://www.abhibus.com/tracks" target="_blank" rel="noopener noreferrer" class="ext-link-card">
+                <strong>AbhiBus Live Track</strong><span>abhibus.com/tracks</span>
+              </a>
+              <a href="https://www.tnstc.in/OTRSOnline/jqreq.do?hiddenAction=CancelTicket" target="_blank" rel="noopener noreferrer" class="ext-link-card">
+                <strong>TNSTC Cancel / Refund</strong><span>Official Cancellation</span>
+              </a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="cancel_refund_title">Cancellation &amp; Refund Rules (TNSTC approx guide)</h3>
+            <ul class="info-list">
+              <li><strong>&gt; 24 hrs before departure:</strong> 10% deduction on TNSTC/SETC reserved tickets.</li>
+              <li><strong>12–24 hrs before departure:</strong> 25% deduction (approx).</li>
+              <li><strong>2–12 hrs before departure:</strong> 50% deduction (approx).</li>
+              <li><strong>&lt; 2 hrs before departure:</strong> Generally non-refundable on state/private buses.</li>
+              <li><strong>Refund timeline:</strong> 5–7 working days back to original payment mode via redBus, AbhiBus or TNSTC.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. FESTIVAL CALENDAR -->
+      <section id="view-festivals" class="app-view">
+        <div class="card">
+          <h2 data-i18n="festivals_title">Tamil Nadu Festival Travel Calendar</h2>
+          <p class="muted-sub" data-i18n="festivals_sub">Plan ahead for Pongal, Deepavali, Ayudha Pooja &amp; summer rushes with crowd warnings and booking reminders.</p>
+          <div id="festivals-grid" class="festival-grid"></div>
+        </div>
+      </section>
+
+      <!-- 9. FREE BUS & STUDENT CONCESSIONS -->
+      <section id="view-concessions" class="app-view">
+        <div class="two-col-grid">
+          <div class="card concession-card women-card">
+            <h2 data-i18n="women_free_title">Vidiyal Payanam — Free Bus Travel for Women</h2>
+            <ul class="info-list" id="women-free-list"></ul>
+          </div>
+          <div class="card concession-card student-card">
+            <h2 data-i18n="student_title">Student Free Bus Pass &amp; Concessions</h2>
+            <ul class="info-list" id="student-concession-list"></ul>
+          </div>
+        </div>
+        <div class="card helpline-card">
+          <h3 data-i18n="helpline_title">TNSTC &amp; SETC 24×7 Helplines</h3>
+          <div class="helpline-grid">
+            <a href="tel:18004251717" class="helpline-pill"><strong>Toll Free (TNSTC):</strong> 1800-425-1717</a>
+            <a href="tel:04424794709" class="helpline-pill"><strong>SETC Chennai Control:</strong> 044-24794709</a>
+            <a href="tel:9445014450" class="helpline-pill"><strong>WhatsApp / Helpdesk:</strong> 94450-14450</a>
+            <a href="tel:1073" class="helpline-pill"><strong>Road Emergency / Highway:</strong> 1073</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. HELP, FAQ & FEEDBACK -->
+      <section id="view-help" class="app-view">
+        <div class="two-col-grid">
+          <div class="card">
+            <h2 data-i18n="faq_title">Help &amp; Frequently Asked Questions</h2>
+            <div id="faq-list" class="faq-list"></div>
+          </div>
+          <div class="card">
+            <h2 data-i18n="feedback_title">Send Feedback</h2>
+            <form id="feedback-form" class="stacked-form">
+              <div class="field-group">
+                <label for="fb-type" data-i18n="fb_category">Category</label>
+                <select id="fb-type">
+                  <option value="Route Data">Route / Timing Update</option>
+                  <option value="Feature Request">Feature Suggestion</option>
+                  <option value="Payani AI">Payani AI Feedback</option>
+                  <option value="Bug Report">Bug Report</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="fb-msg" data-i18n="fb_message">Your Message</label>
+                <textarea id="fb-msg" rows="4" required placeholder="Tell us how we can improve TN PAYANAM..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" data-i18n="submit_feedback">Submit Feedback</button>
+            </form>
+            <div id="feedback-history" class="mini-list mt-md"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. MORE HUB -->
+      <section id="view-more" class="app-view">
+        <div class="card">
+          <h2 data-i18n="more_tools">More Tools &amp; Travel Info</h2>
+          <div class="feature-grid" id="more-feature-grid"></div>
+        </div>
+      </section>
+
+      <!-- 12. PROFILE & SETTINGS -->
+      <section id="view-profile" class="app-view">
+        <div class="two-col-grid">
+          <div class="card">
+            <h2 data-i18n="profile_title">My Profile</h2>
+            <div class="profile-head">
+              <div class="profile-avatar-lg" id="profile-avatar-lg">T</div>
+              <div>
+                <h3 id="profile-name-display">Traveller</h3>
+                <p class="muted-sub" id="profile-email-display">user@example.com</p>
+              </div>
+            </div>
+            <form id="profile-form" class="stacked-form mt-md">
+              <div class="field-group">
+                <label for="prof-name" data-i18n="full_name">Full Name</label>
+                <input type="text" id="prof-name" required>
+              </div>
+              <div class="field-group">
+                <label for="prof-phone" data-i18n="phone_label">Mobile Number</label>
+                <input type="tel" id="prof-phone" maxlength="10">
+              </div>
+              <div class="field-group">
+                <label for="prof-home" data-i18n="home_town">Home Town</label>
+                <input type="text" id="prof-home" placeholder="e.g. Udumalpet, Tiruppur">
+              </div>
+              <button type="submit" class="btn btn-green" data-i18n="save_profile">Save Profile</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2 data-i18n="settings_title">App Settings</h2>
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setting_theme">Dark / Light Theme</strong>
+                <p class="muted-sub" data-i18n="setting_theme_desc">Switch visual appearance</p>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm" id="settings-theme-btn">Toggle</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setting_lang">Language (English / தமிழ்)</strong>
+                <p class="muted-sub" data-i18n="setting_lang_desc">Changes entire app &amp; Payani AI language</p>
+              </div>
+              <button type="button" class="btn btn-outline-green btn-sm" id="settings-lang-btn">Switch</button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setting_voice">Payani AI Voice Output</strong>
+                <p class="muted-sub" data-i18n="setting_voice_desc">Read replies aloud using SpeechSynthesis</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="settings-voice-toggle" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <strong data-i18n="setting_clear_chat">Clear Payani AI History</strong>
+                <p class="muted-sub" data-i18n="setting_clear_chat_desc">Chat is also auto-deleted on logout</p>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm" id="settings-clear-chat-btn" data-i18n="clear">Clear</button>
+            </div>
+            <button type="button" class="btn btn-danger btn-block mt-md" id="settings-logout-btn" data-i18n="logout_full">Logout &amp; Clear Chat History</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings alias redirects cleanly -->
+      <section id="view-settings" class="app-view"></section>
+    </main>
+
+    <!-- FOOTER WITH BIG CLEAR LOGO -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="logo.png" alt="TN PAYANAM Logo" class="footer-logo">
+          <div>
+            <h3>TN PAYANAM</h3>
+            <p class="footer-tamil">தமிழ்நாடு பேருந்து பயணம்</p>
+            <p class="footer-desc" data-i18n="footer_desc">1st Year Portfolio Project • Connecting all 38 districts &amp; 400+ towns of Tamil Nadu with routes, maps, weather &amp; Payani AI.</p>
+          </div>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <h4 data-i18n="quick_links">Quick Links</h4>
+            <button type="button" class="footer-link" data-view-jump="search" data-i18n="nav_search">Search Buses</button>
+            <button type="button" class="footer-link" data-view-jump="local" data-i18n="nav_local">Local Bus</button>
+            <button type="button" class="footer-link" data-view-jump="map" data-i18n="nav_map">Map &amp; Weather</button>
+            <button type="button" class="footer-link" data-view-jump="festivals" data-i18n="card_festivals">Festival Calendar</button>
+          </div>
+          <div>
+            <h4 data-i18n="official_portals">Official Portals</h4>
+            <a href="https://www.tnstc.in/OTRSOnline/" target="_blank" rel="noopener noreferrer">TNSTC Official</a>
+            <a href="https://www.redbus.in/" target="_blank" rel="noopener noreferrer">redBus India</a>
+            <a href="https://www.abhibus.com/" target="_blank" rel="noopener noreferrer">AbhiBus</a>
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo Weather</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 TN PAYANAM — Built with HTML, CSS &amp; JavaScript</span>
+        <span data-i18n="footer_disclaimer">Sample timings, tolls &amp; fares are marked as approx. Final seat booking happens on official sites.</span>
+      </div>
+    </footer>
+
+    <!-- PAYANI AI FLOATING BUTTON -->
+    <button type="button" id="payani-fab" class="payani-fab" aria-label="Open Payani AI Assistant" title="Payani AI — Ask in Tamil, English or Tanglish">
+      <img src="payani-ai.png" alt="Payani AI" class="fab-avatar">
+      <span class="fab-label">Payani AI</span>
+      <span class="fab-pulse" aria-hidden="true"></span>
+    </button>
+
+    <!-- PAYANI AI CHATBOT DRAWER -->
+    <aside id="payani-drawer" class="payani-drawer hidden" aria-label="Payani AI Chatbot" role="dialog" aria-modal="false">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <img src="payani-ai.png" alt="Payani AI" class="chat-header-avatar">
+          <div>
+            <h3>Payani AI</h3>
+            <span class="chat-status" data-i18n="chat_subtitle">Tamil • English • Tanglish Bus Guide</span>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button type="button" class="chat-icon-btn" id="chat-voice-toggle" title="Toggle spoken replies" aria-label="Toggle voice output">🔊</button>
+          <button type="button" class="chat-icon-btn" id="chat-clear-btn" title="Clear chat" aria-label="Clear chat">🗑</button>
+          <button type="button" class="chat-icon-btn close-chat" id="chat-close-btn" title="Close chat" aria-label="Close chat">✕</button>
+        </div>
+      </div>
+      <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+      <div class="chat-quick-bar" id="chat-suggestions"></div>
+      <form id="chat-form" class="chat-input-bar">
+        <button type="button" id="chat-mic-btn" class="chat-mic-btn" title="Speak in Tamil or English" aria-label="Voice input">🎤</button>
+        <input type="text" id="chat-input" placeholder="Ask: Udumalpet to Madurai night AC bus..." autocomplete="off" data-i18n-placeholder="chat_placeholder">
+        <button type="submit" class="chat-send-btn" aria-label="Send message">➤</button>
+      </form>
+      <div id="voice-status" class="voice-status hidden"></div>
+    </aside>
+
+    <!-- Notifications Modal -->
+    <div id="notif-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notif-modal-title">
+      <div class="modal-box">
+        <div class="card-head-row">
+          <h3 id="notif-modal-title" data-i18n="notifications">Notifications</h3>
+          <button type="button" class="chat-icon-btn" id="close-notif-modal" aria-label="Close">✕</button>
+        </div>
+        <div id="notif-list" class="mini-list"></div>
+        <button type="button" class="btn btn-ghost btn-sm btn-block mt-sm" id="mark-notifs-read" data-i18n="mark_all_read">Mark all as read</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Exact Required Filenames) -->
+  <script src="js/tn-towns.js"></script>
+  <script src="js/routes-engine.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/map-weather.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
